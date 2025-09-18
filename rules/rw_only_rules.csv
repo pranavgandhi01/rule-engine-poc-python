@@ -1,0 +1,4 @@
+Rule_Group,Sequence,Rule_Name,Condition_to_Test,Rule_Inputs,Rule_Logic,Pass_Rule_Code,Pass_Action,Pass_Action_Value,Pass_Rule_Output,Fail_Rule_Code,Fail_Action,Fail_Action_Value,Fail_Rule_Output,Proxy_Logic,Proxy_Action
+RW,1,Real Estate,Is Residential Mortgage?,BASEL_PRODUCT,BASEL_PRODUCT = 'Mortgage',RM,Go to Rule,GovtGurantee,BASEL3S_RWA_RT_GOVT,NRM,Go to Rule,RM: 90 Days Past Due,,N/A,N/A
+RW,2,GovtGuarantee,Govt Insured?,GOVT_INS_IN,GOVT_INS_IN = 'Y',IN,"Assign RW, Go to Rule","20%, Pipeline",BASEL3S_RWA_RT_GOVT,NIN,Go to Rule,Pipeline,,N/A,N/A
+RW,3,Pipeline,Is unfunded commitment?,BASEL_PIPELINE_IN,BASEL_PIPELINE_IN = 'Y',PIPE,"Assign RW, Exit",50%,BASEL3S_RWA_RT,FUND,Go to Rule,First Lien or Combined Lien,,,Fail

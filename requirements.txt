@@ -1,0 +1,7 @@
+# Core dependencies
+pyspark>=3.4.0
+pandas>=2.0.0
+
+# Optional: Only needed for full framework
+# pydantic>=1.10.0
+# PyYAML>=6.0.0

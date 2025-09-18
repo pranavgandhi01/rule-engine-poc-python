@@ -1,0 +1,17 @@
+Rule_Group,Sequence,Rule_Name,Condition_to_Test,Rule_Inputs,Rule_Logic,Pass_Rule_Code,Pass_Action,Pass_Action_Value,Pass_Rule_Output,Fail_Rule_Code,Fail_Action,Fail_Action_Value,Fail_Rule_Output,Proxy_Logic,Proxy_Action
+CCF,1,Undrawn,Has undrawn commitment?,TOT_UDRWN_AM,TOT_UDRWN_AM > 0,N/A,Go to Rule,Recourse,N/A,DRWN,Exit,N/A,N/A,,
+CCF,2,Recourse,Is asset sold with recourse?,RECOURSE_MTG_CD,RECOURSE_MTG_CD = Y,RCRS,"Assign CCF, Exit",100%,BASEL3S_CR_CONV_FCTR_RT,N/A,Go to Rule,Recourse,N/A,,
+CCF,3,CB DUS,Is CB DUS Commitment?,RETAIL_SUB_PRODUCT,RETAIL_SUB_PRODUCT = 'CIB Delegated Underwriting And Services',DUS,"Assign CCF, Exit",100%,BASEL3S_CR_CONV_FCTR_RT,N/A,Go to Rule,CB DUS,N/A,,
+CCF,4,Unconditionally cancellable,Is unconditionably cancellable?,NOND_CNCL_IN,NOND_CNCL_IN = Y,UCC,"Assign CCF, Exit",0%,BASEL3S_CR_CONV_FCTR_RT,N/A,Go to Rule,Unconditionally cancellable,N/A,,
+CCF,5,Original maturity,Is original maturity one year or less?,"BASEL_PIPELINE_IN, OPEN_DT, MATURITY_DT, TOT_ORGN_TERM_CN, TOT_TERM_MO_CN",BASEL_PIPELINE_IN = 'Y' OR MATURITY_DT - OPEN_DT = 366 OR TOT_ORGN_TERM_CN <= 12 OR TOT_TERM_MO_CN <= 12,1Y,"Assign CCF, Exit",20%,BASEL3S_CR_CONV_FCTR_RT,1+Y,"Assign CCF, Exit",50%,BASEL3S_CR_CONV_FCTR_RT,,
+RW,1,Real Estate,Is Residential Mortgage?,BASEL_PRODUCT,BASEL_PRODUCT = 'Mortgage',RM,Go to Rule,GovtGurantee,BASEL3S_RWA_RT_GOVT,NRM,Go to Rule,RM: 90 Days Past Due,,N/A,N/A
+RW,2,GovtGuarantee,Govt Insured?,GOVT_INS_IN,GOVT_INS_IN = 'Y',IN,"Assign RW, Go to Rule","20%, Pipeline",BASEL3S_RWA_RT_GOVT,NIN,Go to Rule,Pipeline,,N/A,N/A
+RW,3,Pipeline,Is unfunded commitment?,BASEL_PIPELINE_IN,BASEL_PIPELINE_IN = 'Y',PIPE,"Assign RW, Exit",50%,BASEL3S_RWA_RT,FUND,Go to Rule,First Lien or Combined Lien,,,Fail
+RW,4,First Lien or Combined Lien,Is 1st lien or Combined Lien?,"LIEN_PSTN_CD, CMB_DIM_NB",LIEN_PSTN_CD = 1 or (CMB_DIM_NB is not 0 or null),SR,Go to Rule,Prudently Underwritten - Safe Harbor,,JR,"Assign RW, Exit",100%,BASEL3S_RWA_RT,,Fail
+RW,5,Prudently Underwritten - Safe Harbor,Is satisfying safe harbor rule?,"DCSN_LTV_RT, CLTV_RT, CMB_DIM_NB, PMI_STS_CD","(DCSN_LTV_RT, or CLTV_RT if CMB_DIM_NB is not 0 or null) >= 90% and PMI_STS_CD not in (‘A’, ‘C’)",NPU-SH,"Assign RW, Exit",100%,BASEL3S_RWA_RT,N/A,Go to Rule,Prudently Underwritten - Defect,,,Pass
+RW,6,Prudently Underwritten - Defect,Is defect?,"MTG_DEFECT_TX, PRDNT_UWRT_IN",MTG_DEFECT_TX = 'Defect Loan' or PRDNT_UWRT_IN = 'N',NPU-DL,"Assign RW, Exit",100%,BASEL3S_RWA_RT,PU,Go to Rule,RM: 90 Days Past Due,,,Pass
+RW,7,RM: 90 Days Past Due,Is 90 days past due?,BND_CYC_DLQ_CD,BND_CYC_DLQ_CD >= 2,DE-90DPD,"Assign RW, Exit",100%,BASEL3S_RWA_RT,N/A,Go to Rule,RM: Modification,,,Pass
+RW,8,RM: Modification,Has modifications apart from HAMP?,MOD_PGM_CD,"MOD_PGM_CD not in (‘HMP’, '0', NULL)",DE-MOD,"Assign RW, Exit",100%,BASEL3S_RWA_RT,N/A,Go to Rule,RM: Nonaccrual,,,Pass
+RW,9,RM: Nonaccrual,Is in nonaccrual status?,ACRU_STS_CD,"ACRU_STS_CD in (‘NA’, 'N')",DE-NA,"Assign RW, Exit",100%,BASEL3S_RWA_RT,NDE,"Assign RW, Exit",50%,BASEL3S_RWA_RT,,Pass
+RW,10,NRM: 90 Days Past Due,Is 90 days past due?,BND_CYC_DLQ_CD,BND_CYC_DLQ_CD > 2,DE-90DPD,"Assign RW, Exit",150%,BASEL3S_RWA_RT,N/A,Go to Rule,NRM: Nonaccrual,,,Pass
+RW,11,NRM: Nonaccrual,Is in nonaccrual status?,ACRU_STS_CD,"ACRU_STS_CD in (‘NA’, 'N')",DE-NA,"Assign RW, Exit",150%,BASEL3S_RWA_RT,NDE,"Assign RW, Exit",100%,BASEL3S_RWA_RT,,Pass
